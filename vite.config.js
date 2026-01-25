@@ -6,5 +6,14 @@ export default defineConfig({
   server: {
     port: 3000,
     open: true
+  },
+  build: {
+    rollupOptions: {
+      output: {
+        format: 'iife',
+        entryFileNames: 'doggydoodles-napp.js',
+        inlineDynamicImports: true
+      }
+    }
   }
 })
