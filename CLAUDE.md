@@ -4,7 +4,7 @@
 
 DoggyDoodles Napp is a premium pet portrait NFT companion web application built for the SeeMyNFT platform. It's a React-based single page application (SPA) that displays pet digital profiles with a tiered subscription model controlling feature access.
 
-**Tech Stack**: React 18 + Vite 5, no external CSS libraries (inline styles only)
+**Tech Stack**: React 19 + Vite 7, no external CSS libraries (inline styles only). Production builds use the platform's shared React (see Build Output).
 
 ## Quick Reference
 
@@ -15,7 +15,7 @@ npm install
 # Start development server (opens localhost:3000)
 npm run dev
 
-# Build for production (outputs dist/doggydoodles-napp.js as IIFE)
+# Build for production (vite build, then scripts/wrap-bundle.js; outputs dist/assets/index-*.js)
 npm run build
 
 # Preview production build
@@ -40,11 +40,14 @@ doggydoodles-napp/
 │   ├── styles/
 │   │   └── theme.js              # Colors, animations, breakpoints, layout constants
 │   ├── App.jsx                   # Root component wrapper
+│   ├── shims/                    # react, react-dom, react-dom/client, jsx-runtime → window.React* (prod only)
 │   └── main.jsx                  # React DOM entry point
 ├── public/
 │   └── favicon.svg
 ├── index.html                    # HTML template with mobile viewport setup
-├── vite.config.js                # Vite config: port 3000, IIFE output format
+├── scripts/wrap-bundle.js        # Post-build: wraps the bundle so the auth bundle loads first
+├── deploy.config.json            # CDN deploy identity (web package 817574)
+├── vite.config.js                # Vite config: port 3000, prod-only React aliases to src/shims
 └── package.json
 ```
 
@@ -101,10 +104,20 @@ Features are gated by tier level using the `hasAccess()` function:
 - Breakpoints: mobile (<768), tablet (768-1024), desktop (>=1024)
 - Touch states for mobile, hover states for desktop
 
-### Build Output
-- Single IIFE bundle: `dist/doggydoodles-napp.js`
-- Designed for easy embedding in SeeMyNFT platform
-- All dependencies bundled, no separate CSS files
+### Build Output (shared runtime)
+- One bundle: `dist/assets/index-*.js`, no CSS file (inline styles only)
+- **No React of its own in production.** `vite.config.js` aliases `react`, `react-dom`, `react-dom/client` and
+  `react/jsx-runtime` to `src/shims/*`, which read `window.React` / `ReactDOM` / `ReactDOMClient` / `ReactJSXRuntime`
+  from the SeeMyNFT auth bundle. `scripts/wrap-bundle.js` wraps the bundle in an async IIFE that loads the auth
+  bundle first (manifest key or the cache-busted loader URL) and awaits `SeeMyNFTAuth:ready`.
+- Dev (`npm run dev`) keeps bundled React for HMR; the shims are production only.
+- The wrap refuses a bundle with top-level `import`/`export` or `import.meta`: don't use `import.meta.env` in `src/`.
+- Stay on the auth bundle's React major (19). The contract: knowledge node 1025536 "Napp Integration Prompt".
+
+### Deploy
+- `deploy.config.json`: web package 817574, JS file RAID 817577 (series `076EA711…`, WET Both, "JS DD NAPP Doggy Doodles").
+- Deploy only through Dev Desk (the card's Merge & deploy, or the Deploy button); never `deploy.mjs` by hand.
+- Token pages: NFT 817543 "Doggy Doodle", e.g. `https://seemynft.page/mytoken/745281B1-9FC9-4202-9BD0-D3FCBCFE66A6`.
 
 ## Conventions
 

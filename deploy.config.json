@@ -1,0 +1,19 @@
+{
+  "apiBase": "https://seemynft.page",
+  "repoUrl": "github.com/admin-solutions/doggydoodles-napp",
+  "artifacts": [
+    {
+      "name": "doggydoodles-js-both",
+      "file": "dist/assets/index-*.js",
+      "env": "both",
+      "tableName": "AB RD Java Script File",
+      "controlGuid": "58854df7-05b1-401d-a35e-4b7f1e407fc2",
+      "raidId": 817577,
+      "raidGuid": "F7FF86B0-EBA8-4D49-9A3C-2406D280E437",
+      "seriesGuid": "076EA711-8851-466B-8CDF-BA40755959B5",
+      "fileFriendlyName": "JS DD NAPP Doggy Doodles",
+      "expectMarker": "__BUNDLE_MANIFEST__",
+      "minKb": 30
+    }
+  ]
+}
